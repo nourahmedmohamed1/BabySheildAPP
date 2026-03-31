@@ -31,6 +31,7 @@
   - **Classic Bluetooth (HC-05/06)** & **Bluetooth Low Energy (BLE)**
   - **Wi-Fi** (Local HTTP Polling)
   - **Demo Mode** (for testing without hardware)
+![WhatsApp Image 2026-03-31 at 16 36 11](https://github.com/user-attachments/assets/463d4537-50a9-4c52-9f2b-a836a342577b) 
 
 - 🚨 **Smart Alarm System**
   - Configurable Warning & Critical visual alerts
