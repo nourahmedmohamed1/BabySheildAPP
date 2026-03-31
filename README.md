@@ -26,12 +26,16 @@
   - **Heart Rate** monitoring (BPM)
   - Live animated **ECG Waveform** 
   - **Bilirubin** level detection for Jaundice monitoring
-
+<p align="center">
+  <img src="https://github.com/user-attachments/assets/a9f853f1-fd68-409a-820f-edcb52a396bf" width="300">
+</p>
 - 🔗 **Dual Connectivity Modes**
   - **Classic Bluetooth (HC-05/06)** & **Bluetooth Low Energy (BLE)**
   - **Wi-Fi** (Local HTTP Polling)
   - **Demo Mode** (for testing without hardware)
-![WhatsApp Image 2026-03-31 at 16 36 11](https://github.com/user-attachments/assets/463d4537-50a9-4c52-9f2b-a836a342577b) 
+<p align="center">
+  <img src="https://github.com/user-attachments/assets/463d4537-50a9-4c52-9f2b-a836a342577b" width="300">
+</p>
 
 - 🚨 **Smart Alarm System**
   - Configurable Warning & Critical visual alerts
@@ -44,18 +48,6 @@
 
 - 💾 **Local Data Storage & History**
   - SQLite integration to record historical sensor data for later review.
-
----
-
-## 📱 Screenshots
-
-<div align="center">
-  <img src="https://via.placeholder.com/250x500.png?text=Dashboard+Screen" alt="Dashboard Screen" width="30%" />
-  <img src="https://via.placeholder.com/250x500.png?text=Connection+Screen" alt="Connection Screen" width="30%" />
-  <img src="https://via.placeholder.com/250x500.png?text=Settings+Screen" alt="Settings Screen" width="30%" />
-</div>
-
-*(Replace the placeholder links above with actual screenshots of your app by adding them to the `assets/images` folder!)*
 
 ---
 
@@ -123,6 +115,4 @@ The APK will be generated at `build/app/outputs/flutter-apk/app-release.apk`.
 
 This project is licensed under the MIT License.
 
-<div align="center">
-  <p>Made with ❤️ for better infant care.</p>
-</div>
+
