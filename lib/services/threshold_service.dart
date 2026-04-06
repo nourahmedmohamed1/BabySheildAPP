@@ -13,7 +13,6 @@ import '../core/models/sensor_data.dart';
 ///   L == 1     → Intrusion / door opened
 ///   E == 512   → ECG leads off / sensor disconnected
 class ThresholdService {
-
   /// Returns list of active alarms for a given sensor reading.
   List<AlarmEvent> checkAll(SensorData data) {
     final alarms = <AlarmEvent>[];
@@ -26,7 +25,8 @@ class ThresholdService {
         message:
             '⚠️ Warning: Temperature rose to ${data.temperature.toStringAsFixed(1)}°C',
       ));
-    } else if (data.temperature <= Thresholds.tempLowAlarm && data.temperature > 0) {
+    } else if (data.temperature <= Thresholds.tempLowAlarm &&
+        data.temperature > 0) {
       alarms.add(AlarmEvent(
         parameter: AlarmParameter.temperature,
         severity: AlarmSeverity.warning,
@@ -52,18 +52,18 @@ class ThresholdService {
       ));
     }
 
-    // --- LDR Intrusion (Arduino sends L1 when light change detected) ---
-    if (data.bilirubin == Thresholds.ldrIntrusion) {
+    // --- Ultrasound Door Open (U1) ---
+    if (data.doorOpen) {
       alarms.add(AlarmEvent(
-        parameter: AlarmParameter.ldr,
+        parameter:
+            AlarmParameter.ldr, // Reusing LDR param for door or create new
         severity: AlarmSeverity.critical,
-        message:
-            '🚨 Alert: Intrusion detected! Incubator door may be open.',
+        message: '🚨 Alert: Door opened! Incubator unsecured.',
       ));
     }
 
     // --- Bilirubin / Jaundice Detection ---
-    if (data.bilirubin > 0 && data.bilirubin != Thresholds.ldrIntrusion) {
+    if (data.bilirubin > 0) {
       if (data.bilirubin > Thresholds.bilCritical) {
         alarms.add(AlarmEvent(
           parameter: AlarmParameter.bilirubin,
@@ -78,6 +78,13 @@ class ThresholdService {
           message:
               '⚠️ Warning: Bilirubin elevated at ${data.bilirubin.toStringAsFixed(1)} mg/dL',
         ));
+      } else {
+        // L1 is sent for Jaundice now
+        alarms.add(AlarmEvent(
+          parameter: AlarmParameter.bilirubin,
+          severity: AlarmSeverity.warning,
+          message: '⚠️ Notice: Jaundice detected, blue light treatment active.',
+        ));
       }
     }
 
@@ -86,8 +93,7 @@ class ThresholdService {
       alarms.add(AlarmEvent(
         parameter: AlarmParameter.ecg,
         severity: AlarmSeverity.warning,
-        message:
-            '⚠️ Warning: ECG sensor disconnected (flatline detected).',
+        message: '⚠️ Warning: ECG sensor disconnected (flatline detected).',
       ));
     }
 
@@ -110,17 +116,9 @@ class ThresholdService {
       }
     }
 
-    return alarms;
-  }
-
-  /// Returns a relay command string based on temperature.
-  /// Note: Arduino handles relays itself, this is for manual override only.
-  String? relayCommand(SensorData data) {
-    if (data.temperature <= Thresholds.relayLampOnTemp && data.temperature > 0) {
-      return 'RELAY:LAMP_ON';
-    } else if (data.temperature >= Thresholds.relayLampOffTemp) {
-      return 'RELAY:FAN_ON';
-    }
-    return null;
+    // TEMPORARILY DISABLED: All alarms and notifications are currently turned off.
+    // Return an empty list instead of the populated `alarms` array.
+    return [];
+    // return alarms; // (Uncomment to re-enable alarms)
   }
 }

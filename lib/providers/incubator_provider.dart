@@ -94,14 +94,6 @@ class IncubatorProvider extends ChangeNotifier {
   ConnectionMode _connectionMode = ConnectionMode.none;
   ConnectionMode get connectionMode => _connectionMode;
 
-  // Relay states
-  bool _lampOn = false;
-  bool _fanOn = false;
-  bool get lampOn => _lampOn;
-  bool get fanOn => _fanOn;
-  bool _autoRelay = true;
-  bool get autoRelay => _autoRelay;
-
   // Dark mode
   bool _isDarkMode = false;
   bool get isDarkMode => _isDarkMode;
@@ -409,8 +401,8 @@ class IncubatorProvider extends ChangeNotifier {
     _demoTimer = Timer.periodic(const Duration(milliseconds: 100), (_) {
       final temp = 36.5 + _random.nextDouble() * 1.5 - 0.5;
       final hr = 135 + _random.nextInt(20) - 10;
-      final ecg = 512 + (_random.nextDouble() * 400 - 200) *
-          sin(_random.nextDouble() * pi);
+      final ecg = 512 +
+          (_random.nextDouble() * 400 - 200) * sin(_random.nextDouble() * pi);
       final data = SensorData(
         temperature: temp,
         humidity: 55 + _random.nextDouble() * 10,
@@ -451,10 +443,11 @@ class IncubatorProvider extends ChangeNotifier {
     }
 
     // Inject critical values
-    _processData(data: SensorData(
-      temperature: 30.0,  // Below tempMin → critical
+    _processData(
+        data: SensorData(
+      temperature: 30.0, // Below tempMin → critical
       humidity: 55.0,
-      heartRate: 220.0,   // Above hrMax → critical
+      heartRate: 220.0, // Above hrMax → critical
       ecgValue: 512.0,
       bilirubin: 7.5,
     ));
@@ -468,7 +461,8 @@ class IncubatorProvider extends ChangeNotifier {
         t.cancel();
         _testAlarmCountdown = 0;
         // Restore normal data to clear alarms
-        _processData(data: SensorData(
+        _processData(
+            data: SensorData(
           temperature: 36.8,
           humidity: 55.0,
           heartRate: 138.0,
@@ -515,7 +509,8 @@ class IncubatorProvider extends ChangeNotifier {
 
     final result = _dataParser.parseLine(line);
     if (result != null) {
-      _lastParsedLine = '${result.tag}: ${result.parsedFields.entries.map((e) => "${e.key}=${e.value}").join(", ")}';
+      _lastParsedLine =
+          '${result.tag}: ${result.parsedFields.entries.map((e) => "${e.key}=${e.value}").join(", ")}';
       _processData(data: result.data, fromEcg: result.tag == 'E');
     }
     // If null, the line was unparseable — it's still logged in dataParser.rawLog
@@ -527,7 +522,7 @@ class IncubatorProvider extends ChangeNotifier {
   /// 2. Append ECG sample to ring buffer
   /// 3. Check thresholds → generate alarms
   /// 4. If alarms → show notification + play sound
-  /// 5. Auto-relay: send BT command if temp out of range
+
   /// 6. Persist to SQLite
   /// 7. THROTTLE: only notifyListeners() every 500ms (Issue #3)
   void _processData({required SensorData data, bool fromEcg = false}) {
@@ -536,10 +531,6 @@ class IncubatorProvider extends ChangeNotifier {
     // ECG ring buffer
     _ecgBuffer[_ecgHead] = data.ecgValue;
     _ecgHead = (_ecgHead + 1) % 200;
-
-    // Relay state from hardware feedback
-    _lampOn = data.lampOn;
-    _fanOn = data.fanOn;
 
     // Threshold check
     final newAlarms = _thresholdService.checkAll(data);
@@ -585,20 +576,6 @@ class IncubatorProvider extends ChangeNotifier {
     // Update tracking set for next cycle
     _previousAlarmParams = currentAlarmParams;
 
-    // Auto relay command
-    if (_autoRelay) {
-      final cmd = _thresholdService.relayCommand(data);
-      if (cmd != null && _isConnected && !_demoMode) {
-        if (_connectionMode == ConnectionMode.classicBluetooth) {
-          _classicBtService.sendCommand(cmd);
-        } else if (_connectionMode == ConnectionMode.bluetooth) {
-          _btService.sendCommand(cmd);
-        } else if (_connectionMode == ConnectionMode.wifi) {
-          _wifiService.sendCommand(cmd);
-        }
-      }
-    }
-
     // Persist (every 5 seconds in real use — throttled by caller rate)
     _dbService.insertReading(data);
 
@@ -626,44 +603,6 @@ class IncubatorProvider extends ChangeNotifier {
         FlutterRingtonePlayer().playNotification(looping: true, volume: 0.8);
       }
     } catch (_) {}
-  }
-
-
-  // ─── Manual Relay Control ─────────────────────────────────────────────────
-
-  Future<void> setLamp(bool on) async {
-    _lampOn = on;
-    final cmd = on ? 'RELAY:LAMP_ON' : 'RELAY:LAMP_OFF';
-    if (_isConnected && !_demoMode) {
-      if (_connectionMode == ConnectionMode.classicBluetooth) {
-        await _classicBtService.sendCommand(cmd);
-      } else if (_connectionMode == ConnectionMode.bluetooth) {
-        await _btService.sendCommand(cmd);
-      } else if (_connectionMode == ConnectionMode.wifi) {
-        await _wifiService.sendCommand(cmd);
-      }
-    }
-    notifyListeners();
-  }
-
-  Future<void> setFan(bool on) async {
-    _fanOn = on;
-    final cmd = on ? 'RELAY:FAN_ON' : 'RELAY:FAN_OFF';
-    if (_isConnected && !_demoMode) {
-      if (_connectionMode == ConnectionMode.classicBluetooth) {
-        await _classicBtService.sendCommand(cmd);
-      } else if (_connectionMode == ConnectionMode.bluetooth) {
-        await _btService.sendCommand(cmd);
-      } else if (_connectionMode == ConnectionMode.wifi) {
-        await _wifiService.sendCommand(cmd);
-      }
-    }
-    notifyListeners();
-  }
-
-  void setAutoRelay(bool auto) {
-    _autoRelay = auto;
-    notifyListeners();
   }
 
   // ─── Settings ─────────────────────────────────────────────────────────────

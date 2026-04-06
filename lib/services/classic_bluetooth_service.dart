@@ -95,7 +95,7 @@ class ClassicBluetoothService {
     try {
       // Clean up any existing connection first
       await _cleanupConnection();
-      
+
       _device = device;
       _buffer = ''; // Always clear buffer on new connection
       _reconnectAttempts = 0;
@@ -145,7 +145,8 @@ class ClassicBluetoothService {
 
     // Emit raw hex + ASCII for debug
     try {
-      final hexStr = bytes.map((b) => b.toRadixString(16).padLeft(2, '0')).join(' ');
+      final hexStr =
+          bytes.map((b) => b.toRadixString(16).padLeft(2, '0')).join(' ');
       final asciiStr = utf8.decode(bytes, allowMalformed: true);
       _rawBytesController.add('[$hexStr] $asciiStr');
     } catch (_) {}
@@ -162,7 +163,8 @@ class ClassicBluetoothService {
     // Process all complete lines
     while (_buffer.contains('\n')) {
       final newlineIdx = _buffer.indexOf('\n');
-      final line = _buffer.substring(0, newlineIdx).trim(); // trim removes \r too
+      final line =
+          _buffer.substring(0, newlineIdx).trim(); // trim removes \r too
       _buffer = _buffer.substring(newlineIdx + 1);
 
       if (line.isNotEmpty) {
@@ -181,7 +183,7 @@ class ClassicBluetoothService {
     }
   }
 
-  /// Send a command string to the Arduino (e.g. "RELAY:FAN_ON").
+  /// Send a command string to the Arduino.
   Future<void> sendCommand(String command) async {
     if (_connection == null || !_connection!.isConnected) return;
     try {
@@ -219,9 +221,10 @@ class ClassicBluetoothService {
         _device != null &&
         _reconnectAttempts < _maxReconnectAttempts) {
       _reconnectAttempts++;
-      final delay = Duration(seconds: _reconnectAttempts * 3); // 3s, 6s, 9s, 12s, 15s
-      onConnectionStateChanged?.call(
-          false, 'Reconnecting in ${delay.inSeconds}s (attempt $_reconnectAttempts/$_maxReconnectAttempts)...');
+      final delay =
+          Duration(seconds: _reconnectAttempts * 3); // 3s, 6s, 9s, 12s, 15s
+      onConnectionStateChanged?.call(false,
+          'Reconnecting in ${delay.inSeconds}s (attempt $_reconnectAttempts/$_maxReconnectAttempts)...');
 
       _reconnectTimer?.cancel();
       _reconnectTimer = Timer(delay, () async {
@@ -230,8 +233,8 @@ class ClassicBluetoothService {
           if (!success && _reconnectAttempts < _maxReconnectAttempts) {
             _handleConnectionLost('Reconnect failed');
           } else if (!success) {
-            onConnectionStateChanged?.call(
-                false, 'All reconnect attempts failed. Please reconnect manually.');
+            onConnectionStateChanged?.call(false,
+                'All reconnect attempts failed. Please reconnect manually.');
           }
         }
       });

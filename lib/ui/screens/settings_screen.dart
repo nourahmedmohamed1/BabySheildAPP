@@ -79,7 +79,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
         padding: const EdgeInsets.all(16),
         children: [
           // ─── Presentation & Demo Tools ────────────────────────────────────
-          _SectionHeader(title: 'Presentation \u0026 Demo Tools'),
+          const _SectionHeader(title: 'Presentation \u0026 Demo Tools'),
           Card(
             child: Padding(
               padding: const EdgeInsets.all(20),
@@ -168,7 +168,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
           const SizedBox(height: 20),
 
           // Display settings
-          _SectionHeader(title: 'Display \u0026 Alerts'),
+          const _SectionHeader(title: 'Display \u0026 Alerts'),
           Card(
             child: Column(
               children: [
@@ -207,7 +207,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
           const SizedBox(height: 20),
 
           // Debug Serial Monitor
-          _SectionHeader(title: 'Debug & Diagnostics'),
+          const _SectionHeader(title: 'Debug & Diagnostics'),
           Card(
             child: ListTile(
               leading: Container(
@@ -234,7 +234,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
           const SizedBox(height: 20),
 
           // Temperature thresholds
-          _SectionHeader(title: 'Temperature Thresholds (°C)'),
+          const _SectionHeader(title: 'Temperature Thresholds (°C)'),
           Card(
             child: Padding(
               padding: const EdgeInsets.all(16),
@@ -256,7 +256,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
           const SizedBox(height: 12),
 
           // Heart rate thresholds
-          _SectionHeader(title: 'Heart Rate Thresholds (BPM)'),
+          const _SectionHeader(title: 'Heart Rate Thresholds (BPM)'),
           Card(
             child: Padding(
               padding: const EdgeInsets.all(16),
@@ -274,7 +274,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
           const SizedBox(height: 12),
 
           // Humidity thresholds
-          _SectionHeader(title: 'Humidity Thresholds (%)'),
+          const _SectionHeader(title: 'Humidity Thresholds (%)'),
           Card(
             child: Padding(
               padding: const EdgeInsets.all(16),
@@ -294,7 +294,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
           const SizedBox(height: 12),
 
           // Bilirubin threshold
-          _SectionHeader(title: 'Bilirubin Max (mg/dL)'),
+          const _SectionHeader(title: 'Bilirubin Max (mg/dL)'),
           Card(
             child: Padding(
               padding: const EdgeInsets.all(16),

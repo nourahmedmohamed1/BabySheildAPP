@@ -8,7 +8,6 @@ import '../../core/models/alarm_event.dart';
 import '../../providers/incubator_provider.dart';
 import '../widgets/alarm_banner.dart';
 import '../widgets/ecg_waveform.dart';
-import '../widgets/relay_control_panel.dart';
 import '../widgets/vitals_card.dart';
 import 'history_screen.dart';
 import 'settings_screen.dart';
@@ -86,8 +85,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
             },
             child: Container(
               margin: const EdgeInsets.only(right: 16),
-              padding:
-                  const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
               decoration: BoxDecoration(
                 color: provider.isConnected
                     ? AppColors.safe.withValues(alpha: 0.15)
@@ -104,9 +102,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 children: [
                   Icon(
                     provider.connectionMode == ConnectionMode.wifi
-                        ? (provider.isConnected
-                            ? Icons.wifi
-                            : Icons.wifi_off)
+                        ? (provider.isConnected ? Icons.wifi : Icons.wifi_off)
                         : (provider.isConnected
                             ? Icons.bluetooth_connected
                             : Icons.bluetooth_disabled),
@@ -177,8 +173,7 @@ class _DashboardBody extends StatelessWidget {
     final d = provider.latestData;
     final alarms = provider.alarms;
 
-    bool paramHasAlarm(AlarmParameter p) =>
-        alarms.any((a) => a.parameter == p);
+    bool paramHasAlarm(AlarmParameter p) => alarms.any((a) => a.parameter == p);
     bool paramIsCritical(AlarmParameter p) =>
         alarms.any((a) => a.parameter == p && a.isCritical);
 
@@ -203,7 +198,7 @@ class _DashboardBody extends StatelessWidget {
         ),
         const SizedBox(height: 12),
 
-        // Vitals grid — Temperature, Humidity, Heart Rate, Bilirubin (Jaundice)
+        // Vitals grid — Temperature, Humidity, Heart Rate, Bilirubin, Door Status
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16),
           child: GridView.count(
@@ -212,7 +207,7 @@ class _DashboardBody extends StatelessWidget {
             physics: const NeverScrollableScrollPhysics(),
             mainAxisSpacing: 12,
             crossAxisSpacing: 12,
-            childAspectRatio: 1.1,
+            childAspectRatio: 0.85,
             children: [
               // --- Temperature card ---
               VitalsCard(
@@ -221,20 +216,23 @@ class _DashboardBody extends StatelessWidget {
                 unit: '°C',
                 icon: Icons.thermostat,
                 color: AppColors.tempColor,
-                statusColor: _statusColor(paramHasAlarm(AlarmParameter.temperature),
+                statusColor: _statusColor(
+                    paramHasAlarm(AlarmParameter.temperature),
                     paramIsCritical(AlarmParameter.temperature)),
-                statusText: _tempStatusText(d.temperature,
+                statusText: _tempStatusText(
+                    d.temperature,
                     paramHasAlarm(AlarmParameter.temperature),
                     paramIsCritical(AlarmParameter.temperature)),
               ),
               // --- Humidity card ---
               VitalsCard(
                 label: 'Humidity',
-                value: d.humidity.toStringAsFixed(1),
+                value: d.humidity.toInt().toString(),
                 unit: '%',
                 icon: Icons.water_drop_outlined,
                 color: AppColors.humColor,
-                statusColor: _statusColor(paramHasAlarm(AlarmParameter.humidity),
+                statusColor: _statusColor(
+                    paramHasAlarm(AlarmParameter.humidity),
                     paramIsCritical(AlarmParameter.humidity)),
                 statusText: _statusText(paramHasAlarm(AlarmParameter.humidity),
                     paramIsCritical(AlarmParameter.humidity)),
@@ -246,36 +244,49 @@ class _DashboardBody extends StatelessWidget {
                 unit: 'BPM',
                 icon: Icons.favorite_outline,
                 color: AppColors.heartColor,
-                statusColor: _statusColor(paramHasAlarm(AlarmParameter.heartRate),
+                statusColor: _statusColor(
+                    paramHasAlarm(AlarmParameter.heartRate),
                     paramIsCritical(AlarmParameter.heartRate)),
                 statusText: _statusText(paramHasAlarm(AlarmParameter.heartRate),
                     paramIsCritical(AlarmParameter.heartRate)),
               ),
-              // --- Bilirubin / Jaundice Detection card ---
+              // --- Door Status (Ultrasound) card ---
               VitalsCard(
-                label: 'Bilirubin (Jaundice)',
-                value: _jaundiceStatus(d.bilirubin),
-                unit: d.bilirubin > 0 ? '${d.bilirubin.toStringAsFixed(1)} mg/dL' : '',
-                icon: Icons.wb_sunny_outlined,
-                color: _jaundiceColor(d.bilirubin),
-                statusColor: _jaundiceStatusColor(d.bilirubin,
-                    paramHasAlarm(AlarmParameter.bilirubin),
-                    paramIsCritical(AlarmParameter.bilirubin)),
-                statusText: _jaundiceStatusText(d.bilirubin,
-                    paramHasAlarm(AlarmParameter.bilirubin),
-                    paramIsCritical(AlarmParameter.bilirubin)),
+                label: 'Door Status',
+                value: d.doorOpen ? 'OPEN' : 'CLOSED',
+                unit: '',
+                icon: d.doorOpen ? Icons.lock_open : Icons.lock,
+                color: d.doorOpen ? AppColors.danger : AppColors.safe,
+                statusColor: d.doorOpen ? AppColors.danger : AppColors.safe,
+                statusText: d.doorOpen ? 'SECURE OPEN' : 'SECURE',
               ),
             ],
           ),
+        ),
+        const SizedBox(height: 12),
+        // --- Bilirubin / Jaundice Detection card (Full width) ---
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          child: d.bilirubin > 0
+              ? _buildActiveJaundiceWidget(context)
+              : const SizedBox(
+                  height: 160,
+                  child: VitalsCard(
+                    label: 'Bilirubin (Jaundice)',
+                    value: 'Baby is fine',
+                    unit: '',
+                    icon: Icons.wb_sunny_outlined,
+                    color: AppColors.safe,
+                    statusColor: AppColors.safe,
+                    statusText: 'NO JAUNDICE',
+                  ),
+                ),
         ),
         const SizedBox(height: 16),
 
         // ECG waveform
         ECGWaveformWidget(buffer: provider.ecgBuffer.toList()),
         const SizedBox(height: 16),
-
-        // Relay control
-        const RelayControlPanel(),
       ],
     );
   }
@@ -295,34 +306,91 @@ class _DashboardBody extends StatelessWidget {
     return isCritical ? 'CRITICAL' : 'WARNING';
   }
 
-  /// Jaundice status text based on bilirubin level
-  String _jaundiceStatus(double bilirubin) {
-    if (bilirubin <= 0) return 'N/A';
-    if (bilirubin > 15.0) return 'Danger';
-    if (bilirubin > 12.0) return 'Warning';
-    return 'Normal';
-  }
-
-  /// Jaundice card color based on bilirubin level
-  Color _jaundiceColor(double bilirubin) {
-    if (bilirubin > 15.0) return AppColors.danger;
-    if (bilirubin > 12.0) return AppColors.warning;
-    return AppColors.bilColor;
-  }
-
-  /// Jaundice status indicator color (Normal / Warning / Danger)
-  Color _jaundiceStatusColor(double bilirubin, bool hasAlarm, bool isCritical) {
-    if (bilirubin > 15.0) return AppColors.danger;
-    if (bilirubin > 12.0) return AppColors.warning;
-    if (hasAlarm) return isCritical ? AppColors.danger : AppColors.warning;
-    return AppColors.safe;
-  }
-
-  /// Jaundice status badge text
-  String _jaundiceStatusText(double bilirubin, bool hasAlarm, bool isCritical) {
-    if (bilirubin > 15.0) return 'DANGER';
-    if (bilirubin > 12.0) return 'WARNING';
-    if (hasAlarm) return isCritical ? 'CRITICAL' : 'WARNING';
-    return 'NORMAL';
+  Widget _buildActiveJaundiceWidget(BuildContext context) {
+    return Container(
+      height: 160,
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(20),
+        gradient: const LinearGradient(
+          colors: [Color(0xFF1E3A8A), Color(0xFF00B4D8)],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: const Color(0xFF00B4D8).withValues(alpha: 0.5),
+            blurRadius: 20,
+            spreadRadius: 2,
+            offset: const Offset(0, 8),
+          ),
+        ],
+      ),
+      padding: const EdgeInsets.all(20),
+      child: Row(
+        children: [
+          Container(
+            width: 50,
+            height: 50,
+            decoration: BoxDecoration(
+                color: Colors.white.withValues(alpha: 0.2),
+                shape: BoxShape.circle,
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.white.withValues(alpha: 0.3),
+                    blurRadius: 15,
+                    spreadRadius: 5,
+                  )
+                ]),
+            child: const Icon(Icons.lightbulb,
+                color: Colors.yellowAccent, size: 30),
+          ),
+          const SizedBox(width: 20),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Text(
+                  'Baby has Jaundice',
+                  style: GoogleFonts.inter(
+                    fontSize: 22,
+                    fontWeight: FontWeight.w800,
+                    color: Colors.white,
+                    letterSpacing: -0.5,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                  decoration: BoxDecoration(
+                    color: Colors.black.withValues(alpha: 0.2),
+                    borderRadius: BorderRadius.circular(8),
+                    border:
+                        Border.all(color: Colors.white.withValues(alpha: 0.3)),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(Icons.waves,
+                          color: Colors.cyanAccent, size: 14),
+                      const SizedBox(width: 6),
+                      Text(
+                        'Blue light treatment is ON',
+                        style: GoogleFonts.inter(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                          color: Colors.cyanAccent,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
   }
 }

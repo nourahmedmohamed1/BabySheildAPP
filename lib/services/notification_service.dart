@@ -28,7 +28,7 @@ class NotificationService {
       requestBadgePermission: true,
       requestSoundPermission: false,
     );
-    final settings = InitializationSettings(android: android, iOS: ios);
+    const settings = InitializationSettings(android: android, iOS: ios);
     await _plugin.initialize(
       settings,
       onDidReceiveNotificationResponse: _onNotificationResponse,

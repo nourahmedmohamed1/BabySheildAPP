@@ -5,8 +5,7 @@ class SensorData {
   final double heartRate;
   final double ecgValue;
   final double bilirubin;
-  final bool lampOn;
-  final bool fanOn;
+  final bool doorOpen;
   final DateTime timestamp;
 
   SensorData({
@@ -15,8 +14,7 @@ class SensorData {
     required this.heartRate,
     required this.ecgValue,
     required this.bilirubin,
-    this.lampOn = false,
-    this.fanOn = false,
+    this.doorOpen = false,
     DateTime? timestamp,
   }) : timestamp = timestamp ?? DateTime.now();
 
@@ -27,6 +25,7 @@ class SensorData {
         heartRate: 138.0,
         ecgValue: 512.0,
         bilirubin: 7.2,
+        doorOpen: false,
       );
 
   Map<String, dynamic> toMap() => {
@@ -35,8 +34,7 @@ class SensorData {
         'heart_rate': heartRate,
         'ecg_value': ecgValue,
         'bilirubin': bilirubin,
-        'lamp_on': lampOn ? 1 : 0,
-        'fan_on': fanOn ? 1 : 0,
+        'door_open': doorOpen ? 1 : 0,
         'timestamp': timestamp.millisecondsSinceEpoch,
       };
 
@@ -46,10 +44,7 @@ class SensorData {
         heartRate: (map['heart_rate'] as num).toDouble(),
         ecgValue: (map['ecg_value'] as num).toDouble(),
         bilirubin: (map['bilirubin'] as num).toDouble(),
-        lampOn: map['lamp_on'] == 1,
-        fanOn: map['fan_on'] == 1,
-        timestamp:
-            DateTime.fromMillisecondsSinceEpoch(map['timestamp'] as int),
+        doorOpen: map['door_open'] == 1,
+        timestamp: DateTime.fromMillisecondsSinceEpoch(map['timestamp'] as int),
       );
 }
-

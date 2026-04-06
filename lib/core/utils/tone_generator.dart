@@ -26,7 +26,7 @@ class ToneGenerator {
       for (int n = 0; n < nSamples; n++) {
         final t = n / _sampleRate;
         // Apply a small fade-in/out (10 ms) to avoid clicks
-        final fadeLen = _sampleRate * 10 ~/ 1000;
+        const fadeLen = _sampleRate * 10 ~/ 1000;
         double env = 1.0;
         if (n < fadeLen) env = n / fadeLen;
         if (n > nSamples - fadeLen) env = (nSamples - n) / fadeLen;

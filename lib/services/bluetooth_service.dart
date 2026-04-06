@@ -25,7 +25,8 @@ class BluetoothService {
   /// Stream of scan results
   Stream<List<ScanResult>> get scanResults => FlutterBluePlus.scanResults;
 
-  Future<void> startScan({Duration timeout = const Duration(seconds: 10)}) async {
+  Future<void> startScan(
+      {Duration timeout = const Duration(seconds: 10)}) async {
     await FlutterBluePlus.startScan(timeout: timeout);
   }
 
@@ -72,7 +73,7 @@ class BluetoothService {
     _buffer = lines.last; // keep incomplete line
   }
 
-  /// Send a relay command to the Arduino (e.g. "RELAY:LAMP_ON,FAN_ON")
+  /// Send a command to the Arduino.
   Future<void> sendCommand(String command) async {
     if (_rxChar == null) return;
     final bytes = utf8.encode('$command\n');
@@ -95,4 +96,3 @@ class BluetoothService {
     _dataStreamController.close();
   }
 }
-

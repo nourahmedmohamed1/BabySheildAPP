@@ -28,7 +28,6 @@ class WifiService {
     }
   }
 
-
   void _startPolling(Uri uri) {
     _pollTimer?.cancel();
     _pollTimer = Timer.periodic(const Duration(milliseconds: 500), (_) async {
@@ -44,7 +43,7 @@ class WifiService {
     });
   }
 
-  /// Sends a relay command to the Arduino via HTTP POST to /command.
+  /// Sends a command to the Arduino via HTTP POST to /command.
   Future<void> sendCommand(String cmd) async {
     if (_pollTimer == null) return; // not connected
     final uri = Uri(scheme: 'http', host: _ip, port: _port, path: '/command');

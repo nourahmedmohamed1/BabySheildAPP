@@ -44,14 +44,15 @@ class DataParser {
   double _heartRate = 0;
   double _ecgValue = 512;
   double _ldrValue = 0;
-  bool _lampOn = false;
-  bool _fanOn = false;
+  bool _doorOpen = false;
 
   /// Track whether we've received at least one value per field
   /// to avoid showing stale/zero values.
   final Set<_SensorField> _receivedFields = {};
-  bool get hasReceivedTemperature => _receivedFields.contains(_SensorField.temperature);
-  bool get hasReceivedHumidity => _receivedFields.contains(_SensorField.humidity);
+  bool get hasReceivedTemperature =>
+      _receivedFields.contains(_SensorField.temperature);
+  bool get hasReceivedHumidity =>
+      _receivedFields.contains(_SensorField.humidity);
 
   /// All lines received (for debug). Caller should limit buffer size.
   final List<String> _rawLog = [];
@@ -107,7 +108,9 @@ class DataParser {
     int numStart = 0;
     for (int i = 0; i < line.length; i++) {
       final ch = line[i];
-      if (ch == '.' || ch == '-' || (ch.codeUnitAt(0) >= 48 && ch.codeUnitAt(0) <= 57)) {
+      if (ch == '.' ||
+          ch == '-' ||
+          (ch.codeUnitAt(0) >= 48 && ch.codeUnitAt(0) <= 57)) {
         numStart = i;
         break;
       }
@@ -168,7 +171,8 @@ class DataParser {
 
     int sepIdx = -1;
     if (colonIdx > 0) sepIdx = colonIdx;
-    if (equalsIdx > 0 && (sepIdx == -1 || equalsIdx < sepIdx)) sepIdx = equalsIdx;
+    if (equalsIdx > 0 && (sepIdx == -1 || equalsIdx < sepIdx))
+      sepIdx = equalsIdx;
 
     // If no colon/equals, try space — but ONLY if the part before the space
     // looks like a recognized keyword (1-11 chars, all letters).
@@ -176,7 +180,8 @@ class DataParser {
       final spaceIdx = line.indexOf(' ');
       if (spaceIdx > 0 && spaceIdx <= 11) {
         final candidate = line.substring(0, spaceIdx).trim();
-        if (_isAllLetters(candidate) && _keywordToField(candidate.toUpperCase()) != null) {
+        if (_isAllLetters(candidate) &&
+            _keywordToField(candidate.toUpperCase()) != null) {
           sepIdx = spaceIdx;
         }
       }
@@ -246,7 +251,9 @@ class DataParser {
             int numIdx = 0;
             for (int i = 0; i < trimmed.length; i++) {
               final ch = trimmed[i];
-              if (ch == '.' || ch == '-' || (ch.codeUnitAt(0) >= 48 && ch.codeUnitAt(0) <= 57)) {
+              if (ch == '.' ||
+                  ch == '-' ||
+                  (ch.codeUnitAt(0) >= 48 && ch.codeUnitAt(0) <= 57)) {
                 numIdx = i;
                 break;
               }
@@ -264,7 +271,7 @@ class DataParser {
         if (value == null) continue;
 
         var field = _keywordToField(key);
-        if (field == null && key!.length == 1) {
+        if (field == null && key.length == 1) {
           field = _charToField(key);
         }
         if (field != null) {
@@ -282,8 +289,6 @@ class DataParser {
         _SensorField.heartRate,
         _SensorField.ecg,
         _SensorField.ldr,
-        _SensorField.lamp,
-        _SensorField.fan,
       ];
 
       for (int i = 0; i < parts.length && i < fields.length; i++) {
@@ -298,7 +303,8 @@ class DataParser {
     }
 
     if (!anyParsed) return null;
-    _logParsed('✓ CSV: ${parsedFields.entries.map((e) => "${e.key}=${e.value}").join(", ")}');
+    _logParsed(
+        '✓ CSV: ${parsedFields.entries.map((e) => "${e.key}=${e.value}").join(", ")}');
     return ParseResult(
       tag: 'CSV',
       rawLine: line,
@@ -313,10 +319,10 @@ class DataParser {
       'T' => _SensorField.temperature,
       'H' => _SensorField.humidity,
       'R' => _SensorField.heartRate,
-      'B' => _SensorField.heartRate,    // BPM
+      'B' => _SensorField.heartRate, // BPM
       'E' => _SensorField.ecg,
       'L' => _SensorField.ldr,
-      'F' => _SensorField.fan,
+      'U' => _SensorField.ultrasound,
       _ => null,
     };
   }
@@ -326,28 +332,50 @@ class DataParser {
   _SensorField? _keywordToField(String key) {
     return switch (key) {
       // Temperature — many common abbreviations
-      'T' || 'TP' || 'TMP' || 'TEMP' || 'TEMPERATURE' ||
-      'BODY' || 'BODYTEMP' || 'BODY_TEMP' ||
-      'CELSIUS' || 'CELCIUS' =>
+      'T' ||
+      'TP' ||
+      'TMP' ||
+      'TEMP' ||
+      'TEMPERATURE' ||
+      'BODY' ||
+      'BODYTEMP' ||
+      'BODY_TEMP' ||
+      'CELSIUS' ||
+      'CELCIUS' =>
         _SensorField.temperature,
       // Humidity
-      'H' || 'HM' || 'HUM' || 'HUMIDITY' || 'RH' ||
-      'RELATIVE_HUMIDITY' || 'MOISTURE' =>
+      'H' ||
+      'HM' ||
+      'HUM' ||
+      'HUMIDITY' ||
+      'RH' ||
+      'RELATIVE_HUMIDITY' ||
+      'MOISTURE' =>
         _SensorField.humidity,
       // Heart Rate
-      'R' || 'HR' || 'HEARTRATE' || 'HEART_RATE' || 'BPM' ||
-      'PULSE' || 'HEART' || 'RATE' || 'HEARTBEAT' =>
+      'R' ||
+      'HR' ||
+      'HEARTRATE' ||
+      'HEART_RATE' ||
+      'BPM' ||
+      'PULSE' ||
+      'HEART' ||
+      'RATE' ||
+      'HEARTBEAT' =>
         _SensorField.heartRate,
       // ECG
-      'E' || 'ECG' || 'EKG' || 'ECGVALUE' || 'ECG_VALUE' =>
-        _SensorField.ecg,
+      'E' || 'ECG' || 'EKG' || 'ECGVALUE' || 'ECG_VALUE' => _SensorField.ecg,
       // LDR / Bilirubin
-      'L' || 'LDR' || 'LIGHT' || 'BIL' || 'BILIRUBIN' ||
-      'JAUNDICE' || 'PHOTOTHERAPY' =>
+      'L' ||
+      'LDR' ||
+      'LIGHT' ||
+      'BIL' ||
+      'BILIRUBIN' ||
+      'JAUNDICE' ||
+      'PHOTOTHERAPY' =>
         _SensorField.ldr,
-      // Relay controls
-      'LAMP' || 'HEATER' || 'HEAT' => _SensorField.lamp,
-      'FAN' || 'COOL' || 'COOLING' => _SensorField.fan,
+      // Ultrasound / Door
+      'U' || 'US' || 'ULTRASOUND' || 'DOOR' => _SensorField.ultrasound,
       _ => null,
     };
   }
@@ -365,10 +393,8 @@ class DataParser {
         _ecgValue = value;
       case _SensorField.ldr:
         _ldrValue = value;
-      case _SensorField.lamp:
-        _lampOn = value > 0;
-      case _SensorField.fan:
-        _fanOn = value > 0;
+      case _SensorField.ultrasound:
+        _doorOpen = value > 0;
     }
   }
 
@@ -379,8 +405,7 @@ class DataParser {
       _SensorField.heartRate => 'HR',
       _SensorField.ecg => 'ECG',
       _SensorField.ldr => 'LDR',
-      _SensorField.lamp => 'Lamp',
-      _SensorField.fan => 'Fan',
+      _SensorField.ultrasound => 'Door',
     };
   }
 
@@ -391,8 +416,7 @@ class DataParser {
       heartRate: _heartRate,
       ecgValue: _ecgValue,
       bilirubin: _ldrValue,
-      lampOn: _lampOn,
-      fanOn: _fanOn,
+      doorOpen: _doorOpen,
     );
   }
 
@@ -403,8 +427,7 @@ class DataParser {
     _heartRate = 0;
     _ecgValue = 512;
     _ldrValue = 0;
-    _lampOn = false;
-    _fanOn = false;
+    _doorOpen = false;
     _receivedFields.clear();
   }
 
@@ -463,8 +486,7 @@ class DataParser {
         heartRate: double.parse(map['HR'] ?? '0'),
         ecgValue: double.parse(map['ECG'] ?? '0'),
         bilirubin: double.parse(map['BIL'] ?? '0'),
-        lampOn: map['LAMP'] == '1',
-        fanOn: map['FAN'] == '1',
+        doorOpen: map['DOOR'] == '1' || map['U'] == '1',
       );
     } catch (_) {
       return null;
@@ -478,6 +500,5 @@ enum _SensorField {
   heartRate,
   ecg,
   ldr,
-  lamp,
-  fan,
+  ultrasound,
 }

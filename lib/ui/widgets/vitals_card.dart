@@ -40,8 +40,7 @@ class _VitalsCardState extends State<VitalsCard>
       vsync: this,
       duration: const Duration(milliseconds: 800),
     );
-    _flash =
-        CurvedAnimation(parent: _flashController, curve: Curves.easeInOut);
+    _flash = CurvedAnimation(parent: _flashController, curve: Curves.easeInOut);
     _updateFlash();
   }
 
@@ -96,9 +95,8 @@ class _VitalsCardState extends State<VitalsCard>
                         .withValues(alpha: 0.6 + flashValue * 0.4),
                     width: 2)
                 : Border.all(
-                    color: isDark
-                        ? AppColors.dividerDark
-                        : AppColors.dividerLight,
+                    color:
+                        isDark ? AppColors.dividerDark : AppColors.dividerLight,
                     width: 1),
             boxShadow: [
               BoxShadow(
@@ -111,12 +109,13 @@ class _VitalsCardState extends State<VitalsCard>
               ),
             ],
           ),
-          padding: const EdgeInsets.all(18),
+          padding: const EdgeInsets.all(12),  // Reduced padding string from 18 to 12
           child: child,
         );
       },
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min, // Wrap tightly instead of filling space
         children: [
           // Icon + status row
           Row(
@@ -156,22 +155,32 @@ class _VitalsCardState extends State<VitalsCard>
                 },
               ),
               if (widget.statusColor != null && widget.statusText != null)
-                Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                  decoration: BoxDecoration(
-                    color: widget.statusColor!.withValues(alpha: 0.15),
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  child: Text(widget.statusText!,
+                Flexible(
+                  child: Container(
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
+                    decoration: BoxDecoration(
+                      color: widget.statusColor!.withValues(alpha: 0.15),
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    margin: const EdgeInsets.only(left: 8),
+                    child: Text(
+                      widget.statusText!,
                       style: GoogleFonts.inter(
-                          fontSize: 10,
-                          fontWeight: FontWeight.w700,
-                          color: widget.statusColor)),
+                        fontSize: 9,
+                        fontWeight: FontWeight.w800,
+                        color: widget.statusColor,
+                        letterSpacing: -0.2,
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.fade,
+                      softWrap: false,
+                    ),
+                  ),
                 ),
             ],
           ),
-          const SizedBox(height: 14),
+          const SizedBox(height: 8), // Replaced spacer with smaller fixed sizing for compactness
           // Value
           Row(
             crossAxisAlignment: CrossAxisAlignment.end,
@@ -201,9 +210,11 @@ class _VitalsCardState extends State<VitalsCard>
               ),
             ],
           ),
-          const SizedBox(height: 6),
+          const SizedBox(height: 2),
           // Label
           Text(widget.label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
               style: GoogleFonts.inter(
                   fontSize: 12,
                   fontWeight: FontWeight.w500,

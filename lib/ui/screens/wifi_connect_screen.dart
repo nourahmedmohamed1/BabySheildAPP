@@ -85,10 +85,10 @@ class _WifiConnectScreenState extends State<WifiConnectScreen> {
           Container(
             padding: const EdgeInsets.all(20),
             decoration: BoxDecoration(
-              gradient: LinearGradient(
+              gradient: const LinearGradient(
                 colors: [
-                  const Color(0xFF1A3030),
-                  const Color(0xFF152628),
+                  Color(0xFF1A3030),
+                  Color(0xFF152628),
                 ],
               ),
               borderRadius: BorderRadius.circular(18),
@@ -241,21 +241,21 @@ class _WifiConnectScreenState extends State<WifiConnectScreen> {
                       ? AppColors.textSecondaryDark
                       : AppColors.textSecondaryLight)),
           const SizedBox(height: 10),
-          _HelpStep(
+          const _HelpStep(
             number: '1',
             text: 'Connect the Arduino to your Wi-Fi router.',
           ),
-          _HelpStep(
+          const _HelpStep(
             number: '2',
             text:
                 'Open the Arduino Serial Monitor — it will print the assigned IP, e.g. "IP: 192.168.1.50".',
           ),
-          _HelpStep(
+          const _HelpStep(
             number: '3',
             text:
                 'Ensure your phone is connected to the SAME Wi-Fi network as the Arduino.',
           ),
-          _HelpStep(
+          const _HelpStep(
             number: '4',
             text:
                 'Enter that IP address above and tap Connect. No internet needed.',
