@@ -109,7 +109,8 @@ class _VitalsCardState extends State<VitalsCard>
               ),
             ],
           ),
-          padding: const EdgeInsets.all(12),  // Reduced padding string from 18 to 12
+          padding:
+              const EdgeInsets.all(12), // Reduced padding string from 18 to 12
           child: child,
         );
       },
@@ -180,7 +181,9 @@ class _VitalsCardState extends State<VitalsCard>
                 ),
             ],
           ),
-          const SizedBox(height: 8), // Replaced spacer with smaller fixed sizing for compactness
+          const SizedBox(
+              height:
+                  8), // Replaced spacer with smaller fixed sizing for compactness
           // Value
           Row(
             crossAxisAlignment: CrossAxisAlignment.end,
